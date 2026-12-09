@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theory Marker</title>
+
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <h1>Student Answer Grading</h1>
+      <button onclick="window.location.reload();">Refresh</button>
+    <p id="status"></p>
+<form id="uploadForm" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".xlsx" required>
+    <button type="submit" id="submitBtn">Upload & Grade</button>
+</form>
+
+<script>
+document.getElementById("uploadForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const statusText = document.getElementById("status");
+    const submitBtn = document.getElementById("submitBtn");
+    statusText.innerText = "Grading in progress...";
+    submitBtn.disabled = true;
+
+    const formData = new FormData(this);
+
+    try {
+        const response = await fetch("/readfile", { method: "POST", body: formData });
+        const data = await response.json();
+        if (data.status === "success") {
+            statusText.innerText = "File saved at: " + data.filename;
+        } else {
+            statusText.innerText = "Error: " + data.message;
+        }
+    } catch (err) {
+        statusText.innerText = "Error processing file.";
+    }
+
+    submitBtn.disabled = false;
+});
+</script>
+   
+
+</body>
+</html>

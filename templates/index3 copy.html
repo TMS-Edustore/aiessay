@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Theory Marker</title>
+
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+    <h1>Student Answer Grading</h1>
+      <button onclick="window.location.reload();">Refresh</button>
+    
+   <form id="uploadForm" enctype="multipart/form-data">
+        <label for="file">Upload Student Response data:</label><br>
+        <input type="file" name="file" accept=".xlsx" required> 
+        <button type="submit" id="submitBtn">Upload & Grade</button>
+    </form>
+
+<p id="status" style="color: green; font-weight: bold;"></p>
+
+<script>
+document.getElementById("uploadForm").addEventListener("submit", async function(e) {
+    e.preventDefault();  // Stop normal form submission
+
+    const statusText = document.getElementById("status");
+    const submitBtn = document.getElementById("submitBtn");
+
+    statusText.innerText = "Grading in progress... Please wait.";
+    submitBtn.disabled = true;
+
+    const formData = new FormData(this);
+
+    try {
+        const response = await fetch("{{ url_for('readfile') }}", {
+            method: "POST",
+            body: formData
+        });
+
+        if (!response.ok) {
+            throw new Error("Processing failed.");
+        }
+
+        const blob = await response.blob();
+        const url = window.URL.createObjectURL(blob);
+
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "graded.xlsx";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+
+        statusText.innerText = "Grading completed successfully!";
+    } catch (error) {
+        statusText.innerText = "Error processing file.";
+        statusText.style.color = "red";
+    }
+
+    submitBtn.disabled = false;
+});
+</script>
+
+
+</body>
+</html>
